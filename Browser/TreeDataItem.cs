@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using AppKit;
@@ -6,24 +6,15 @@ using Foundation;
 
 namespace Browser
 {
-    public class TreeDataItem : NSObject, IEnumerator, IEnumerable
+    public class TreeDataItem : NSObject, IEnumerable<TreeDataItem>
     {
         private string _Name { get; set; }
-        private TreeDataItem _Parent { get; set; } = null;
         private List<TreeDataItem> _Items { get; set; } = new List<TreeDataItem>();
 
-        public delegate void ClickedDelegate();
-        public event ClickedDelegate Clicked;
+        public event Action Clicked;
         internal void RaiseClickedEvent()
         {
-            if (this.Clicked != null)
-                this.Clicked();
-        }
-
-        private int _position = -1;
-
-        public TreeDataItem()
-        {
+            Clicked?.Invoke();
         }
 
         public string Name
@@ -42,73 +33,62 @@ namespace Browser
         {
             get { return _Items.Count; }
         }
+
         public bool HasChildren
         {
-            get{ return (Count > 0); }
+            get { return (Count > 0); }
         }
 
         #region Iterator method
-        public IEnumerator GetEnumerator()
+        public IEnumerator<TreeDataItem> GetEnumerator()
         {
-            _position = -1;
-            return (IEnumerator)this;
+            return _Items.GetEnumerator();
         }
-        public bool MoveNext()
+
+        IEnumerator IEnumerable.GetEnumerator()
         {
-            _position++;
-            return (_position < _Items.Count);
-        }
-        public void Reset()
-        {
-            _position = -1;
-        }
-        public object Current
-        {
-            get
-            {
-                try
-                {
-                    return _Items[_position];
-                }
-                catch
-                {
-                    throw new InvalidOperationException();
-                }
-            }
+            return _Items.GetEnumerator();
         }
         #endregion
 
-        #region constractor
-        public TreeDataItem(string _name)
+        #region Constructor
+        public TreeDataItem()
         {
-            this._Name = _name;
         }
-        public TreeDataItem(string _name , ClickedDelegate _clicked)
+
+        public TreeDataItem(string name)
         {
-            this._Name = _name;
-            this.Clicked = _clicked;
+            _Name = name;
+        }
+
+        public TreeDataItem(string name, Action clicked)
+        {
+            _Name = name;
+            Clicked = clicked;
         }
         #endregion
 
         #region AddItem
-        public void AddItem(TreeDataItem _data)
+        public void AddItem(TreeDataItem data)
         {
-            _Items.Add(_data);
+            _Items.Add(data);
         }
-        public void AddItem(string _name)
+
+        public void AddItem(string name)
         {
-            _Items.Add(new TreeDataItem(_name));
+            _Items.Add(new TreeDataItem(name));
         }
-        public void AddItem(string _name, ClickedDelegate clicked)
+
+        public void AddItem(string name, Action clicked)
         {
-            _Items.Add(new TreeDataItem(_name, clicked));
+            _Items.Add(new TreeDataItem(name, clicked));
         }
         #endregion
 
         #region Insert
-        public void Insert(int n, TreeDataItem _item)
+        public void Insert(int n, TreeDataItem item)
         {
-            _Items.Insert(n, _item);
+            _Items.Insert(n, item);
         }
         #endregion
 
@@ -117,6 +97,7 @@ namespace Browser
         {
             _Items.Remove(item);
         }
+
         public void RemoveItem(int n)
         {
             _Items.RemoveAt(n);

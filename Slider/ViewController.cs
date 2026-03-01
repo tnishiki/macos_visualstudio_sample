@@ -1,15 +1,13 @@
-﻿using System;
+using System;
 
 using AppKit;
 using Foundation;
 
 namespace Slider
 {
-    public delegate void FncChangeCircularSliderValue();
-
     public partial class ViewController : NSViewController
     {
-        public FncChangeCircularSliderValue ChangedCircularSliderValueCallback = null;
+        public Action ChangedCircularSliderValueCallback { get; set; }
 
         public ViewController(IntPtr handle) : base(handle)
         {
@@ -20,7 +18,6 @@ namespace Slider
             base.ViewDidLoad();
 
             // Do any additional setup after loading the view.
-
         }
 
         public override NSObject RepresentedObject
@@ -36,17 +33,17 @@ namespace Slider
             }
         }
 
-        private Double _CircularSliderValue;
+        private double _CircularSliderValue;
+
         [Export("CircularSliderValue")]
-        public Double CircularSliderValue
-        {            get { return _CircularSliderValue; }            set
+        public double CircularSliderValue
+        {
+            get { return _CircularSliderValue; }
+            set
             {
                 WillChangeValue(nameof(CircularSliderValue));
                 _CircularSliderValue = value;
-                if (ChangedCircularSliderValueCallback != null)
-                {
-                    ChangedCircularSliderValueCallback();
-                }
+                ChangedCircularSliderValueCallback?.Invoke();
                 DidChangeValue(nameof(CircularSliderValue));
             }
         }

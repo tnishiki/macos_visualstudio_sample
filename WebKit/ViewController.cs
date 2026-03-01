@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 
 using AppKit;
 using WebKit;
@@ -41,8 +41,12 @@ namespace WebKit
         }
 
         private string _AccessURL = "";
+
         [Export("AccessURL")]
-        public string AccessURL {            get { return _AccessURL; }            set
+        public string AccessURL
+        {
+            get { return _AccessURL; }
+            set
             {
                 WillChangeValue(nameof(AccessURL));
                 _AccessURL = value;
@@ -51,9 +55,10 @@ namespace WebKit
             }
         }
 
-        public void GetWebPage(string _url)
+        public void GetWebPage(string url)
         {
-            WebKit.LoadRequest(new NSUrlRequest(new NSUrl(_url)));
+            if (string.IsNullOrEmpty(url)) return;
+            WebKit.LoadRequest(new NSUrlRequest(new NSUrl(url)));
         }
 
         public void DidFinishNavigation()

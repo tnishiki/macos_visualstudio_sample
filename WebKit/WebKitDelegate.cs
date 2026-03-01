@@ -4,12 +4,10 @@ using WebKit;
 
 namespace WebKit
 {
-    public delegate void FncDidFinishCallback();
-
-    public class WebKitDelegate: WKNavigationDelegate
+    public class WebKitDelegate : WKNavigationDelegate
     {
-        public string CurrentUrl = "";
-        public FncDidFinishCallback DidFinishCallback=null;
+        public string CurrentUrl { get; private set; } = "";
+        public Action DidFinishCallback { get; set; }
 
         public WebKitDelegate()
         {
@@ -17,12 +15,9 @@ namespace WebKit
 
         public override void DidFinishNavigation(WKWebView webView, WKNavigation navigation)
         {
-            CurrentUrl = webView.Url.ToString();
+            CurrentUrl = webView.Url?.ToString() ?? "";
 
-            if (DidFinishCallback != null)
-            {
-                DidFinishCallback();
-            }
+            DidFinishCallback?.Invoke();
         }
     }
 }

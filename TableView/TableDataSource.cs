@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using AppKit;
 using Foundation;
@@ -7,13 +7,14 @@ namespace TableView
 {
     public class TableDataDelegate : NSTableViewDelegate
     {
-        readonly string CellIdentifier = "Datas";
+        const string CellIdentifier = "Datas";
         private TableDataSource DataSource { get; set; }
 
-        public TableDataDelegate(TableDataSource _DataSource)
+        public TableDataDelegate(TableDataSource dataSource)
         {
-            this.DataSource = _DataSource;
+            DataSource = dataSource;
         }
+
         public override NSView GetViewForItem(NSTableView tableView, NSTableColumn tableColumn, nint row)
         {
             NSTextField view = (NSTextField)tableView.MakeView(CellIdentifier, this);
@@ -29,25 +30,17 @@ namespace TableView
                     Editable = false,
                 };
             }
-            try
+
+            int selectColumn = Array.IndexOf(tableView.TableColumns(), tableColumn);
+            if (selectColumn >= 0 && (int)row < DataSource.Items.Count && selectColumn < DataSource.Items[(int)row].Count)
             {
-                int selectColumn = -1;
-                for (int i = 0; i < tableView.ColumnCount; i++)
-                {
-                    var _tcolumn = tableView.TableColumns()[i];
-                    if (_tcolumn == tableColumn)
-                    {
-                        Console.WriteLine($"{tableColumn} {tableView.TableColumns()[i]}");
-                        selectColumn = i;
-                        break;
-                    }
-                }
                 view.StringValue = DataSource.Items[(int)row][selectColumn];
             }
-            catch
+            else
             {
                 view.StringValue = "";
             }
+
             return view;
         }
     }
@@ -55,18 +48,20 @@ namespace TableView
     public class TableDataSource : NSTableViewDataSource
     {
         public List<List<string>> Items { get; set; }
+
         public TableDataSource()
         {
             Items = new List<List<string>>();
         }
+
         public override nint GetRowCount(NSTableView tableView)
         {
             return Items.Count;
         }
-        public nint AddRows(List<string> _data)
-        {
-            Items.Add(_data);
 
+        public nint AddRows(List<string> data)
+        {
+            Items.Add(data);
             return Items.Count;
         }
     }

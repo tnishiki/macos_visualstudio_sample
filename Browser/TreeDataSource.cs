@@ -1,24 +1,16 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using AppKit;
 using Foundation;
 
 namespace Browser
 {
-    public class TreeDataSource: NSOutlineViewDataSource
+    public class TreeDataSource : NSOutlineViewDataSource
     {
-        private OutlineView _controller;
-
-        public List<TreeDataItem> Items = new List<TreeDataItem>();
+        public List<TreeDataItem> Items { get; } = new List<TreeDataItem>();
 
         public TreeDataSource()
         {
-        }
-
-        public TreeDataSource(OutlineView controller)
-        {
-            // Initialize
-            this._controller = controller;
         }
 
         public override nint GetChildrenCount(NSOutlineView outlineView, Foundation.NSObject item)

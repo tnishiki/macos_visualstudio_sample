@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using AppKit;
 using Foundation;
 using ObjCRuntime;
@@ -9,49 +9,48 @@ namespace Browser
 
     public class OutlineViewDelegate : NSOutlineViewDelegate
     {
-        private OutlineView _controller;
-        public EVOutlineViewClicked EVOutlineViewClicked { get;set;} =null;
+        public EVOutlineViewClicked EVOutlineViewClicked { get; set; } = null;
 
         public OutlineViewDelegate()
         {
         }
+
         public OutlineViewDelegate(OutlineView controller)
         {
-            this._controller = controller;
         }
 
         public override NSView GetView(NSOutlineView outlineView, NSTableColumn tableColumn, NSObject item)
         {
-            NSTextField view = null;
-
-            view = (NSTextField)outlineView.MakeView("TreeViewRoot", this);
+            NSTextField view = (NSTextField)outlineView.MakeView("TreeViewRoot", this);
 
             if (view == null)
             {
-                view = new NSTextField();
-                view.Identifier = "TreeViewRoot";
-                view.BackgroundColor = NSColor.Clear;
-                view.Bordered = false;
-                view.Selectable = true;
-                view.Editable = true;
-                view.StringValue = ((TreeDataItem)item).Name;
+                view = new NSTextField
+                {
+                    Identifier = "TreeViewRoot",
+                    BackgroundColor = NSColor.Clear,
+                    Bordered = false,
+                    Selectable = true,
+                    Editable = false,
+                };
             }
-            else { 
-                view.StringValue = ((TreeDataItem)item).Name;
-            }
+
+            view.StringValue = ((TreeDataItem)item).Name;
 
             return view;
         }
+
         public override void DidClickTableColumn(NSOutlineView outlineView, NSTableColumn tableColumn)
         {
             // click table header
         }
+
         [Export("outlineView:shouldSelectItem:")]
         public override bool ShouldSelectItem(NSOutlineView outlineView, NSObject item)
         {
-            if (item is TreeDataItem)
+            if (item is TreeDataItem treeItem)
             {
-                EVOutlineViewClicked?.Invoke(outlineView,(TreeDataItem)item);
+                EVOutlineViewClicked?.Invoke(outlineView, treeItem);
             }
 
             return true;

@@ -1,7 +1,6 @@
-﻿using System;
+using System;
 
 using AppKit;
-using CoreData;
 using Foundation;
 
 namespace Browser
@@ -61,12 +60,10 @@ namespace Browser
             OutlineView.ExpandItem(null, true);
         }
 
-        // item of OutlineView 
+        // item of OutlineView
         public void EVOutlineViewClicked(NSOutlineView outlineView, TreeDataItem item)
         {
-            var u = item;
-
-            SelectItemName.StringValue = u.Name;
+            SelectItemName.StringValue = item.Name;
         }
     }
 }
